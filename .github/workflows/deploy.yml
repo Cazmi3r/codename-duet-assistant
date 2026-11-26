@@ -1,5 +1,5 @@
-# Publishes the site whenever main changes: run the tests, then copy public/
-# to the server. Needs three repository secrets:
+# Publishes the site whenever main changes: run the tests (including the
+# browser tests), then copy public/ to the server. Needs three repository secrets:
 #   DEPLOY_SSH_KEY      private key the server accepts for the deploy account
 #   DEPLOY_HOST         server address
 #   DEPLOY_KNOWN_HOSTS  the server's known_hosts line, to verify its identity
@@ -30,6 +30,10 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      # Uses the Chrome that is already installed on the test machine.
+      - name: Run browser tests
+        run: npm run test:e2e
 
       - name: Copy site to server
         env:

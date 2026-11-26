@@ -7,6 +7,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "test:e2e": "node --test tests/e2e/app.e2e.js",
+    "test:all": "npm test && npm run test:e2e",
+    "coverage": "node --test --experimental-test-coverage",
     "serve": "python3 -m http.server 8000 --directory public"
   }
 }

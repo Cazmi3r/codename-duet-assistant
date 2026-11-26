@@ -1,0 +1,29 @@
+# Runs the tests on the staging branch and on pull requests. Nothing is
+# deployed from here; see deploy.yml for that.
+name: Test
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+  workflow_dispatch: # allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Run tests
+        run: npm test
+
+      # Uses the Chrome that is already installed on the test machine.
+      - name: Run browser tests
+        run: npm run test:e2e

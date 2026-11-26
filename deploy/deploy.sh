@@ -14,5 +14,5 @@ if [ -z "${DEPLOY_TARGET:-}" ]; then
 	echo "No deploy destination. Create deploy/target or set DEPLOY_TARGET (see the top of this script)." >&2
 	exit 1
 fi
-npm test --silent
+npm run test:all --silent
 rsync -av --delete public/ "$DEPLOY_TARGET"

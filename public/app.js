@@ -1,14 +1,12 @@
 import {
-  MAX_SIZE,
-  MIN_SIZE,
   STANDARD,
   breakdown,
-  clampDependents,
   codeFromHash,
   decode,
   defaultsFor,
   encode,
   randomSeed,
+  step,
   validate,
   viewFor,
 } from './keycard.js';
@@ -145,7 +143,7 @@ function stepButton(text, label, key, delta) {
   button.textContent = text;
   button.setAttribute('aria-label', label);
   button.addEventListener('click', () => {
-    const next = stepped(key, delta);
+    const next = step(settings, key, delta);
     if (next) {
       settings = next;
       save(SETTINGS_KEY, settings);
@@ -155,26 +153,11 @@ function stepButton(text, label, key, delta) {
   return button;
 }
 
-// The settings after one tap, or null if that tap is not allowed.
-function stepped(key, delta) {
-  const value = settings[key] + delta;
-  if (key === 'rows' || key === 'cols') {
-    if (value < MIN_SIZE || value > MAX_SIZE) return null;
-    // A new grid size starts from the recommended counts for that size.
-    return key === 'rows' ? defaultsFor(value, settings.cols) : defaultsFor(settings.rows, value);
-  }
-  if (value < 0) return null;
-  const next = clampDependents({ ...settings, [key]: value });
-  // If clamping undid the change, another setting has to make room first.
-  if (next[key] !== value) return null;
-  return validate(next) === null ? next : null;
-}
-
 function renderSetup() {
   for (const [key, stepper] of Object.entries(steppers)) {
     stepper.value.textContent = settings[key];
-    stepper.minus.disabled = !stepped(key, -1);
-    stepper.plus.disabled = !stepped(key, 1);
+    stepper.minus.disabled = !step(settings, key, -1);
+    stepper.plus.disabled = !step(settings, key, 1);
   }
   const b = breakdown(settings);
   $('summary').innerHTML = '';

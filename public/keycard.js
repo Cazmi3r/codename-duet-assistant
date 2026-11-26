@@ -88,6 +88,21 @@ export function clampDependents(s) {
   return out;
 }
 
+// The settings after one tap on a setup stepper, or null if that tap is not allowed.
+export function step(settings, key, delta) {
+  const value = settings[key] + delta;
+  if (key === 'rows' || key === 'cols') {
+    if (value < MIN_SIZE || value > MAX_SIZE) return null;
+    // A new grid size starts from the recommended counts for that size.
+    return key === 'rows' ? defaultsFor(value, settings.cols) : defaultsFor(settings.rows, value);
+  }
+  if (value < 0) return null;
+  const next = clampDependents({ ...settings, [key]: value });
+  // If clamping undid the change, another setting has to make room first.
+  if (next[key] !== value) return null;
+  return validate(next) === null ? next : null;
+}
+
 function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
